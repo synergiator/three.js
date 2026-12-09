@@ -1,3 +1,4 @@
+import { PerspectiveCamera } from '../../../../src/cameras/PerspectiveCamera.js';
 import { Object3D } from '../../../../src/core/Object3D.js';
 import { Raycaster } from '../../../../src/core/Raycaster.js';
 import { LOD } from '../../../../src/objects/LOD.js';
@@ -117,6 +118,30 @@ export default QUnit.module( 'Objects', () => {
 			assert.strictEqual( lod.getObjectForDistance( 25 ), mid, 'Returns the mid resolution object.' );
 			assert.strictEqual( lod.getObjectForDistance( 50 ), low, 'Returns the low resolution object.' );
 			assert.strictEqual( lod.getObjectForDistance( 60 ), low, 'Returns the low resolution object.' );
+
+		} );
+
+		QUnit.test( 'update retains the active level inside the hysteresis band', ( assert ) => {
+
+			const lod = new LOD();
+			const camera = new PerspectiveCamera();
+			lod.addLevel( new Object3D(), 0 );
+			lod.addLevel( new Object3D(), 100, 0.1 );
+
+			function levelAt( distance ) {
+
+				camera.position.z = distance;
+				camera.updateMatrixWorld();
+				lod.update( camera );
+				return lod.getCurrentLevel();
+
+			}
+
+			levelAt( 0 );
+			assert.strictEqual( levelAt( 95 ), 0, 'Moving away: keep the near level below 100' );
+			assert.strictEqual( levelAt( 100 ), 1, 'Switch to the far level at 100' );
+			assert.strictEqual( levelAt( 95 ), 1, 'Moving back: keep the far level at the same distance' );
+			assert.strictEqual( levelAt( 89 ), 0, 'Switch back below 90' );
 
 		} );
 
