@@ -27,6 +27,22 @@ export default QUnit.module( 'Nodes', () => {
 
 			} );
 
+			QUnit.test( 'changing resolution scale resizes the pass from the supplied physical size', ( assert ) => {
+
+				const scenePass = pass( new Scene(), new PerspectiveCamera() );
+				const target = scenePass.renderTarget;
+
+				scenePass.setResolutionScale( 0.5 );
+				scenePass.setSize( 101, 55 );
+				assert.deepEqual( [ target.width, target.height ], [ 50, 27 ], 'Fractional dimensions round down' );
+
+				scenePass.setResolutionScale( 1 );
+				scenePass.setSize( 101, 55 );
+				assert.deepEqual( [ target.width, target.height ], [ 101, 55 ], 'Restoring full scale recovers the original size' );
+				scenePass.dispose();
+
+			} );
+
 		} );
 
 	} );
